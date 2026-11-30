@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kluska prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* VOICE everyday, playful: a cute habit pet, shown to business partners
+   IDEA a shipped phone app on a sunny desk, beside a presenter's console
+   PICTURE the live phone: Kluska in a little room that changes with your habits
+   COLOUR butter-yellow ground, coral pet, water blue, leaf green, white cards
+   TYPE Fredoka for titles and the pet's world + Nunito for text
+   LAYOUT laptop: phone left (sticky), console right; phone: app first, console below */
+:root{color-scheme:light dark;--bg:light-dark(#ffd84d,#17161c);--ink:light-dark(#1f1a16,#f5efe6);--muted:light-dark(#5e554a,#b8b0a4);--card:light-dark(#fffdf8,#221f29);--line:light-dark(#eadfca,#383442);--app:light-dark(#fff8ef,#1c1a22);--app2:light-dark(#ffffff,#28252f);--wall:light-dark(#ffe7d1,#2a2434);--floor:light-dark(#ffcf9e,#3a2e3e);--rug:light-dark(#ffb07a,#4b3a4f);--coral:#ff6b5e;--water:#2d7ff9;--leaf:#2fae5b;--move:#ff8a00;--sleep:#5b6cff;--mind:#e2508f;--gold:#f5b400}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fd{font-family:Fredoka,Nunito,system-ui,sans-serif;letter-spacing:-.01em;line-height:1.1;margin:0}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.wrap{display:grid;gap:clamp(20px,3vw,40px);padding:clamp(16px,3vw,40px) max(4vw,16px);max-width:1280px;margin:0 auto;align-items:start}
+@media(min-width:980px){.wrap{grid-template-columns:404px minmax(0,1fr)}.devcol{position:sticky;top:20px}}
+.phone{width:404px;max-width:100%;margin:0 auto;background:#131116;border-radius:54px;padding:12px;box-shadow:inset 0 0 0 2px #3a3640,0 30px 50px -28px #0008}
+.screen{position:relative;height:780px;border-radius:42px;background:var(--app);overflow:hidden;display:flex;flex-direction:column}
+.note{font-size:14px;color:var(--ink);opacity:.75;text-align:center;margin:12px 0 0}
+.sb{display:flex;justify-content:space-between;align-items:center;height:46px;padding:0 28px;font-weight:800;font-size:15px;flex:none}
+.island{width:104px;height:30px;background:#000;border-radius:20px}
+.ah{display:flex;justify-content:space-between;align-items:center;padding:2px 18px 8px;gap:8px;flex:none}
+.ah .nm{font:600 26px Fredoka,sans-serif}
+.ah .sub{font-size:14px;color:var(--muted);font-weight:700}
+.pills{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;background:var(--app2);box-shadow:inset 0 0 0 1px var(--line);font-weight:800;font-size:14px;white-space:nowrap}
+.pill i{width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:inset 0 -2px 0 #c98f00}
+.views{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:0;overflow-y:auto;padding:0 14px 20px;scrollbar-width:thin}
+.view[hidden]{display:none}
+.stage{position:relative;height:250px;border-radius:24px;overflow:hidden;background:var(--wall)}
+.stage svg,.scene svg{display:block;width:100%;height:100%}
+.bubble{position:absolute;top:12px;right:12px;max-width:52%;background:var(--app2);color:var(--ink);padding:8px 12px;border-radius:16px 16px 4px 16px;font-weight:700;font-size:14px;line-height:1.3;box-shadow:0 2px 0 #0001}
+.fxl{position:absolute;inset:0;pointer-events:none}
+.fx{position:absolute;font-size:30px;left:50%;top:10%;transform:translate(-50%,-50%)}
+.fx.drop{width:16px;height:22px;background:var(--water);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;animation:fall .8s ease-in forwards}
+.fx.food{left:86%;top:86%;animation:fly .9s ease-in forwards}
+@keyframes fall{to{top:58%;opacity:.2}}
+@keyframes fly{to{left:50%;top:60%;opacity:.2;transform:translate(-50%,-50%) scale(.6)}}
+.breath{transform-box:fill-box;transform-origin:50% 100%;animation:br 3.2s ease-in-out infinite}
+.breath.deep{animation:deep 8s ease-in-out infinite}
+@keyframes br{50%{transform:scale(1.03,.97)}}
+@keyframes deep{50%{transform:scale(1.1)}}
+.hop{animation:hop .6s ease}
+@keyframes hop{30%{transform:translateY(-20px)}60%{transform:translateY(0)}78%{transform:translateY(-6px)}}
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+@keyframes blink{95%{transform:scaleY(1)}97%{transform:scaleY(.1)}99%{transform:scaleY(1)}}
+.dropoff{transform-box:fill-box;transform-origin:center;animation:off 1.2s ease-in forwards}
+@keyframes off{to{transform:translate(40px,70px) rotate(30deg);opacity:0}}
+.sec{margin-top:14px}
+.sec h3{font-size:18px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sec h3 small{font:700 13px Nunito,sans-serif;color:var(--muted)}
+.meters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.mt b{display:block;font-size:13px;font-weight:800}
+.bar{height:8px;border-radius:8px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;margin-top:3px}
+.bar span{display:block;height:100%;border-radius:8px;transition:width .5s}
+.card{background:var(--app2);border-radius:18px;padding:12px 14px;box-shadow:inset 0 0 0 1px var(--line)}
+.shape .zn{font:600 22px Fredoka,sans-serif}
+.track{position:relative;display:flex;height:14px;border-radius:10px;overflow:visible;margin:10px 0 6px}
+.track span{height:100%}
+.track span:first-child{border-radius:10px 0 0 10px}
+.track span:last-of-type{border-radius:0 10px 10px 0}
+.track .lim{position:absolute;top:-5px;bottom:-5px;border-left:2px dashed var(--ink)}
+.track .ptr{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:var(--coral);border:3px solid var(--app2);transform:translate(-50%,-50%);box-shadow:0 1px 3px #0004;transition:left .6s}
+.cmp{font-size:14px;color:var(--muted);margin:6px 0 0;line-height:1.4}
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.btn{min-height:44px;border-radius:14px;border:0;font-weight:800;font-size:15px;padding:6px 12px;background:var(--app2);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;text-align:center}
+.btn:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.pri{background:var(--water);color:#fff;box-shadow:none}
+.btn.dark{background:var(--ink);color:var(--bg);box-shadow:none}
+.quest{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.quest:last-child{border:0}
+.quest .ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--line)}
+.quest.done .ck{background:var(--leaf);border-color:var(--leaf);box-shadow:inset 0 0 0 4px var(--app2)}
+.quest .ql{font-weight:700;font-size:15px;line-height:1.25}
+.quest .qp{font-size:13px;color:var(--muted)}
+.quest .qr{font-weight:800;font-size:13px;white-space:nowrap}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;min-height:72px}
+.item .em{font-size:22px;line-height:1}
+.item .nm2{font-weight:800;font-size:14px;line-height:1.25}
+.item .k{font-size:13px;color:var(--muted);font-weight:700}
+.tag{font-size:13px;font-weight:800;padding:0 7px;border-radius:8px}
+.t-healthy{background:#d8f5e2;color:#13612f}
+.t-balanced{background:#dbe8ff;color:#1b4fa8}
+.t-treat{background:#ffecc2;color:#7a5200}
+.prog{display:flex;justify-content:space-between;font-weight:800;font-size:14px}
+.today li{display:flex;gap:10px;padding:5px 0;font-size:14px;border-bottom:1px solid var(--line)}
+.today li b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.today{list-style:none;margin:0;padding:0}
+.moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.moods .btn{font-size:13px;padding:6px 2px}
+.bwrap{position:relative;height:210px;border-radius:24px;background:var(--wall);overflow:hidden}
+.bcirc{position:absolute;left:50%;top:52%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:color-mix(in srgb,var(--water) 22%,transparent);box-shadow:0 0 0 14px color-mix(in srgb,var(--water) 10%,transparent);transition:transform 4s ease-in-out}
+.bcirc.in{transform:scale(1.55)}
+.bcirc.out{transform:scale(.85)}
+.bwrap .scene{position:absolute;inset:0}
+.blbl{font:600 18px Fredoka,sans-serif;text-align:center;margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.inp{flex:1;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--app);color:var(--ink);font:16px Nunito,sans-serif;padding:0 12px}
+.ward{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.wi{display:flex;flex-direction:column;gap:6px}
+.wi .top{display:flex;gap:10px;align-items:center}
+.wi svg{width:44px;height:44px;flex:none}
+.wi .fitl{font-size:13px;font-weight:700;color:var(--muted);line-height:1.3}
+.wi .fitl.bad{color:#c2362b}
+.scene.sm{height:190px;border-radius:24px;overflow:hidden;background:var(--wall)}
+.hg{display:grid;grid-template-columns:62px repeat(7,minmax(0,1fr));gap:4px;align-items:center;font-size:13px;font-weight:700}
+.hg i{display:block;height:18px;border-radius:5px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.hg .dh{text-align:center;color:var(--muted)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chip{flex:none;min-height:36px;padding:0 12px;border-radius:99px;border:0;background:var(--app2);box-shadow:inset 0 0 0 1px var(--line);font-weight:800;font-size:13px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sitem{display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:6px 6px 8px;text-align:left;border-radius:16px;min-height:0}
+.sitem svg{width:100%;aspect-ratio:1;display:block;border-radius:11px;background:var(--wall)}
+.sitem .n3{font-weight:800;font-size:13px;line-height:1.2}
+.sitem .s3{font-size:13px;color:var(--muted);font-weight:700;line-height:1.2}
+.sitem.on{box-shadow:inset 0 0 0 3px var(--coral)}
+.sitem.tr{box-shadow:inset 0 0 0 3px var(--water)}
+.sitem.tight svg{opacity:.4}
+.sty{font-size:13px;font-weight:800;padding:0 6px;border-radius:7px;display:inline-block}
+.pv{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:8px;min-height:48px}
+.pv .t{font-weight:800;font-size:15px;line-height:1.3}
+.pv .t small{display:block;font-weight:700;color:var(--muted);font-size:13px}
+.look{font:600 21px Fredoka,sans-serif}
+.slotrow{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.slotrow .sitem{flex:0 0 96px}
+.tabbar{flex:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--line);background:var(--app2);padding:6px 6px 14px}
+.tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:800;color:var(--muted);min-height:48px;cursor:pointer;border-radius:12px}
+.tab svg{width:22px;height:22px}
+.tab[aria-current=page]{color:var(--coral)}
+.toast{position:absolute;left:14px;right:14px;bottom:84px;background:var(--ink);color:var(--bg);font-weight:800;font-size:14px;padding:10px 14px;border-radius:14px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:5}
+.toast.on{opacity:1;transform:none}
+.push{position:absolute;top:52px;left:10px;right:10px;z-index:6;background:color-mix(in srgb,var(--app2) 92%,transparent);backdrop-filter:blur(12px);border-radius:22px;padding:12px 14px;box-shadow:0 10px 30px -8px #0006,inset 0 0 0 1px var(--line);animation:pin .35s ease}
+.push[hidden]{display:none}
+@keyframes pin{from{transform:translateY(-120%)}}
+.push .ph{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--muted)}
+.push .ph svg{width:22px;height:22px}
+.push .ph span{margin-left:auto;font-weight:700}
+.push .pt{font-weight:800;font-size:16px;margin-top:4px}
+.push .pb{font-size:14px;line-height:1.35;margin:2px 0 10px}
+.push .row .btn{flex:1;min-height:40px}
+.console{background:var(--card);border-radius:30px;padding:clamp(18px,3vw,34px)}
+.console h1{font-size:clamp(36px,5vw,52px);font-weight:700}
+.lede{font-size:17px;max-width:62ch;margin:10px 0 4px}
+.small{font-size:14px;color:var(--muted)}
+.ctabs{display:flex;flex-wrap:wrap;gap:4px;background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:16px;padding:4px;margin:18px 0 20px}
+.ctab{flex:1 1 auto;border:0;background:none;min-height:42px;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;padding:0 12px;white-space:nowrap}
+.ctab[aria-selected=true]{background:var(--card);box-shadow:0 1px 3px #0002}
+.cp[hidden]{display:none}
+.cp h2{font-size:24px;margin:22px 0 10px}
+.cp h2:first-child{margin-top:0}
+.clock{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.clock .now{font:600 20px Fredoka,sans-serif;margin-right:auto}
+.scs{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px}
+.sc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border-radius:18px;min-height:0}
+.sc b{font:600 18px Fredoka,sans-serif}
+.sc span{font-weight:600;font-size:14px;color:var(--muted);line-height:1.4}
+.narr{list-style:none;margin:0;padding:0}
+.narr li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.45}
+.narr li b{display:block;font-size:13px;color:var(--muted)}
+.live{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:8px}
+.live div{background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:12px;padding:8px 10px}
+.live b{display:block;font:600 20px Fredoka,sans-serif;white-space:nowrap}
+.live span{font-size:13px;color:var(--muted);font-weight:700}
+.loop{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;counter-reset:s}
+.loop li{position:relative;background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.4}
+.loop li b{display:block;font:600 17px Fredoka,sans-serif;margin-bottom:2px}
+.loop li:last-child{background:var(--coral);color:#fff}
+.loop li:last-child b{color:#fff}
+.big{font:600 clamp(20px,2.4vw,26px)/1.3 Fredoka,sans-serif;max-width:40ch;margin:0 0 8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted)}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px}
+.phase{border-radius:18px;padding:14px 16px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.phase h3{font-size:19px}
+.phase p{font-size:14px;color:var(--muted);margin:2px 0 6px}
+.phase ul{margin:0;padding-left:18px;font-size:15px}
+.phase li{margin:4px 0}
+.verdict{background:var(--coral);color:#fff;border-radius:18px;padding:14px 16px;margin-top:16px}
+.verdict b{font:600 18px Fredoka,sans-serif}
+@media(max-width:600px){.phone{padding:0;background:none;box-shadow:none;border-radius:0;width:100%}.screen{height:min(760px,calc(100svh - 24px));border-radius:26px;box-shadow:inset 0 0 0 1px var(--line)}.sb{padding:0 18px}.island{display:none}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;font-weight:800;color:var(--muted)}}
+@media(prefers-reduced-motion:reduce){.breath,.eyes,.hop,.dropoff,.fx,.push{animation:none!important}.bcirc,.track .ptr,.bar span{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section class="devcol" aria-label="App prototype">
+<div class="phone"><div class="screen">
+  <div class="sb"><span id="sbTime">8:05</span><span class="island"></span><span id="sbDay">Day 12</span></div>
+  <div class="push" id="push" hidden role="status"></div>
+  <header class="ah">
+    <div><div class="nm">Kluska</div><div class="sub" id="sizeLine">Fit</div></div>
+    <div class="pills"><span class="pill"><i></i><span id="coins">85</span></span><span class="pill" id="streak">11 days</span></div>
+  </header>
+  <main class="views">
+    <section class="view" id="v-home">
+      <div class="stage"><div class="scene" id="sc-home" style="height:100%"></div><div class="bubble" id="bubble"></div><div class="fxl" id="fxl"></div></div>
+      <div class="meters" id="meters"></div>
+      <div class="sec card shape" id="shape"></div>
+      <div class="sec qa">
+        <button class="btn pri" data-act="water" data-ml="250">+ Glass of water</button>
+        <button class="btn" data-act="go" data-v="log" data-a="lg-meals">Log a meal</button>
+        <button class="btn" data-act="go" data-v="log" data-a="lg-acts">Log activity</button>
+        <button class="btn" data-act="go" data-v="mind">Breathing break</button>
+      </div>
+      <div class="sec"><h3>Today's quests <small id="qcount"></small></h3><div class="card" id="quests"></div></div>
+    </section>
+    <section class="view" id="v-log" hidden>
+      <div class="sec" id="lg-water"><h3>Water <small id="wprog"></small></h3>
+        <div class="bar" style="height:12px"><span id="wbar" style="background:var(--water)"></span></div>
+        <div class="grid2" style="margin-top:10px"><button class="btn pri" data-act="water" data-ml="250">Glass, 250 ml</button><button class="btn" data-act="water" data-ml="500">Bottle, 500 ml</button></div>
+      </div>
+      <div class="sec" id="lg-meals"><h3>Meals <small id="kprog"></small></h3><div class="grid2" id="foods"></div></div>
+      <div class="sec" id="lg-acts"><h3>Activity <small>synced from watch in the real app</small></h3><div class="grid2" id="acts"></div></div>
+      <div class="sec" id="lg-sleep"><h3>Last night's sleep</h3><div class="moods" id="sleeps" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div></div>
+      <div class="sec"><h3>Today's log <button class="btn" data-act="undo" style="min-height:36px;font-size:14px">Undo last</button></h3><ul class="today" id="today"></ul></div>
+    </section>
+    <section class="view" id="v-mind" hidden>
+      <div class="sec"><h3>How are you feeling?</h3><div class="moods" id="moods"></div><p class="cmp" id="moodTip">No wrong answers. Kluska adjusts what it suggests.</p></div>
+      <div class="sec"><h3>Breathe with Kluska <small>about 30 seconds</small></h3>
+        <div class="bwrap"><div class="bcirc" id="bcirc"></div><div class="scene" id="sc-mind"></div></div>
+        <div class="blbl" id="blbl">Follow the circle. Kluska breathes with you.</div>
+        <div class="row"><button class="btn pri" style="flex:1" data-act="breath" id="bstart">Start</button><button class="btn" style="flex:1" data-act="bdone" id="bdone" hidden>Finish early</button></div>
+      </div>
+      <div class="sec"><h3>One good thing today</h3>
+        <form class="row" id="gform"><input class="inp" id="gin" maxlength="80" placeholder="Coffee with Ola in the sun" aria-label="One good thing today"><button class="btn dark">Save</button></form>
+        <ul class="today" id="glist" style="margin-top:8px"></ul>
+      </div>
+    </section>
+    <section class="view" id="v-shop" hidden>
+      <div class="sec"><div class="scene sm" id="sc-shop"></div><div class="pv" id="shopPv"></div></div>
+      <p class="cmp">Free in the prototype. In the app, items cost coins you earn from habits. Tops are fitted: they only fit while Kluska stays in shape.</p>
+      <div class="chips" id="chips"></div>
+      <div id="shopList"></div>
+    </section>
+    <section class="view" id="v-closet" hidden>
+      <div class="sec"><div class="scene sm" id="sc-closet"></div>
+        <div class="pv"><div class="t"><span class="look" id="lookName">Mix and match</span><small id="lookSub"></small></div><div class="row" style="flex:none"><button class="btn" data-act="shuffle">Shuffle</button><button class="btn" data-act="strip">Clear</button></div></div>
+      </div>
+      <div id="closetList"></div>
+    </section>
+    <section class="view" id="v-week" hidden>
+      <div class="sec"><h3>Kluska's shape, last 7 days</h3><div class="card" style="padding:8px"><svg id="wchart" viewBox="0 0 330 170" role="img" aria-label="Kluska's shape over the last seven days"></svg></div></div>
+      <div class="sec"><h3>Habits <small id="hits"></small></h3><div class="card"><div class="hg" id="hgrid"></div></div></div>
+      <p class="cmp">Days 6 to 11 are sample history.</p>
+    </section>
+  </main>
+  <nav class="tabbar" aria-label="App sections">
+    <button class="tab" data-act="go" data-v="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
+    <button class="tab" data-act="go" data-v="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Log</button>
+    <button class="tab" data-act="go" data-v="mind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Mind</button>
+    <button class="tab" data-act="go" data-v="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>Shop</button>
+    <button class="tab" data-act="go" data-v="closet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 7a2 2 0 1 1 2-2c0 1-2 1.5-2 3l9 7H3l9-7"/><path d="M3 15v3h18v-3"/></svg>Closet</button>
+    <button class="tab" data-act="go" data-v="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V4"/></svg>Week</button>
+  </nav>
+  <div class="toast" id="toast" role="status"></div>
+</div></div>
+<p class="note">Sample data and simulated time. Progress saves in this browser.</p>
+</section>
+
+<section class="console" aria-label="Presenter console">
+  <h1>Kluska</h1>
+  <p class="lede">A pet that lives on your real habits. Drink, eat, move, sleep and rest, and Kluska does it with you. Overeat, and it shows on Kluska tonight, weeks before it would show on you.</p>
+  <p class="small">Working prototype. Kluska is the working name, Polish for a dumpling.</p>
+  <div class="ctabs" role="tablist">
+    <button class="ctab" role="tab" data-act="ctab" data-t="demo" aria-selected="true">Live demo</button>
+    <button class="ctab" role="tab" data-act="ctab" data-t="concept" aria-selected="false">Concept</button>
+    <button class="ctab" role="tab" data-act="ctab" data-t="road" aria-selected="false">Roadmap</button>
+    <button class="ctab" role="tab" data-act="ctab" data-t="risk" aria-selected="false">Model and risks</button>
+  </div>
+
+  <div class="cp" id="cp-demo">
+    <h2>Time machine</h2>
+    <div class="clock"><span class="now" id="cnow">Day 12, 8:05</span><button class="btn" data-act="adv" data-h="1">+1 hour</button><button class="btn" data-act="adv" data-h="3">+3 hours</button><button class="btn" data-act="endday">End the day</button><button class="btn" data-act="undo">Undo</button></div>
+    <h2>Demo scenarios, in pitch order</h2>
+    <div class="scs">
+      <button class="btn sc" data-act="sc" data-s="thirst"><b>Thirst nudge</b><span>Three hours pass, hydration drops, a push arrives. Tap "I drank a glass" and Kluska drinks too.</span></button>
+      <button class="btn sc" data-act="sc" data-s="junk"><b>Junk-food evening</b><span>Pizza, burger, chocolate. Kluska fills out in real time and the hoodie stops fitting.</span></button>
+      <button class="btn sc" data-act="sc" data-s="comeback"><b>Comeback week</b><span>Five balanced, active days. Kluska slims back, the hoodie goes back on, the streak grows.</span></button>
+      <button class="btn sc" data-act="sc" data-s="skip"><b>Skipping meals</b><span>The guardrail: eating too little makes Kluska weak and wobbly, never "skinny and proud".</span></button>
+      <button class="btn sc" data-act="sc" data-s="rough"><b>Rough day</b><span>Mood drops. Kluska suggests a breathing break and breathes with you.</span></button>
+      <button class="btn sc" data-act="sc" data-s="style"><b>Dress-up</b><span>Shop and closet: five slots, five styles. Try on, get for free, mix a look. Tops lock if Kluska outgrows them.</span></button>
+      <button class="btn sc" data-act="sc" data-s="reset"><b>Reset demo</b><span>Back to Day 12 morning, sample history intact.</span></button>
+    </div>
+    <h2>What just happened</h2>
+    <ul class="narr" id="narr"></ul>
+    <h2>Under the hood</h2>
+    <div class="live" id="live"></div>
+    <p class="small">Users never see these numbers. Kluska shows them as looks, mood and fit.</p>
+  </div>
+
+  <div class="cp" id="cp-concept" hidden>
+    <p class="big">Health feedback is slow. One heavy evening adds about a tenth of a kilo, invisible for weeks. Kluska shows the same evening tonight.</p>
+    <p>The pet is a leading indicator you care about. It turns invisible daily choices into something you can see, and the wardrobe gives you something concrete to lose.</p>
+    <h2>The core loop</h2>
+    <ol class="loop">
+      <li><b>Nudge</b>Kluska asks for something real: a glass of water, a walk, a proper lunch.</li>
+      <li><b>You act</b>In real life. The app is not where the habit happens.</li>
+      <li><b>Log</b>One tap, or synced from phone and watch.</li>
+      <li><b>Kluska mirrors it</b>Drinks, eats, moves and rests with you, amplified.</li>
+      <li><b>Reward</b>Coins, quests, streaks, new clothes.</li>
+      <li><b>Stakes</b>Fitted clothes stop fitting if Kluska loses shape. Earn it back to wear them.</li>
+    </ol>
+    <h2>Five pillars</h2>
+    <table class="stack"><thead><tr><th>Pillar</th><th>You do</th><th>Kluska shows</th><th>Data source</th></tr></thead><tbody>
+      <tr><td data-l="Pillar"><b>Water</b></td><td data-l="You do">Drink through the day</td><td data-l="Kluska shows">Water bowl, thirst bubble, dry mouth</td><td data-l="Data source">Tap to log; smart bottle later</td></tr>
+      <tr><td data-l="Pillar"><b>Food</b></td><td data-l="You do">Eat balanced, enough, not too much</td><td data-l="Kluska shows">Sprout on its head, body shape, energy</td><td data-l="Data source">Quick picks now; photo with AI estimate next</td></tr>
+      <tr><td data-l="Pillar"><b>Movement</b></td><td data-l="You do">Walk, train, stretch</td><td data-l="Kluska shows">Fitness, pulls shape back toward fit</td><td data-l="Data source">Apple Health, Health Connect, watches</td></tr>
+      <tr><td data-l="Pillar"><b>Sleep</b></td><td data-l="You do">7 hours or more</td><td data-l="Kluska shows">Energy, droopy eyes, yawns</td><td data-l="Data source">Phone or wearable sleep data</td></tr>
+      <tr><td data-l="Pillar"><b>Mind</b></td><td data-l="You do">Check in, breathe, note one good thing</td><td data-l="Kluska shows">Mood, breathes with you</td><td data-l="Data source">In-app exercises</td></tr>
+    </tbody></table>
+    <h2>Why it's not another habit tracker</h2>
+    <table><tbody>
+      <tr><td><b>Consequences, not counters</b></td><td>Trackers show numbers. Kluska shows what the numbers mean, on a face you like.</td></tr>
+      <tr><td><b>Loss you chose</b></td><td>Clothes are earned with habits and lost by losing shape. Money can't buy the fit back.</td></tr>
+      <tr><td><b>Whole person</b></td><td>Body, sleep and mind in one creature, so a bad night shows up next to a bad lunch.</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="cp" id="cp-road" hidden>
+    <p class="big">Prove the loop first, then make it sticky, then sell it to teams.</p>
+    <div class="phases">
+      <div class="phase"><h3>Phase 1: validate</h3><p>Native MVP for a closed beta</p><ul>
+        <li>One-tap logging for water, meals, activity, sleep, mood</li>
+        <li>Real push nudges with quiet hours and a daily cap</li>
+        <li>Steps and sleep from Apple Health and Google Health Connect</li>
+        <li>Pet states, shape and the fit mechanic</li>
+        <li>Shop and closet: five slots, five styles to mix and match</li>
+        <li>Quests and streaks with one free rest day a week</li>
+        <li>Home-screen widget with Kluska's face, the cheapest nudge there is</li></ul></div>
+      <div class="phase"><h3>Phase 2: make it sticky</h3><p>After the beta shows people come back</p><ul>
+        <li>Photo meal logging with an AI estimate of plate quality and calories</li>
+        <li>Life stages: Kluska grows up, rooms to decorate</li>
+        <li>Friends: visit each other's pets, co-op weekly goals</li>
+        <li>Weekly report with one suggestion, not ten</li>
+        <li>Watch app: log a glass from the wrist</li>
+        <li>Adaptive goals: more water on hot or training days</li></ul></div>
+      <div class="phase"><h3>Phase 3: scale</h3><p>Once retention holds past a month</p><ul>
+        <li>Team pets for company wellness programmes, opt-in and anonymised</li>
+        <li>Seasonal events and limited cosmetics</li>
+        <li>Plus: guided programmes (sleep reset, first 5k, mindful eating)</li>
+        <li>Wearable-verified challenges with partner brands</li></ul></div>
+    </div>
+    <h2>What the beta has to prove</h2>
+    <table class="stack"><thead><tr><th>Question</th><th>Signal to watch</th></tr></thead><tbody>
+      <tr><td data-l="Question"><b>Do people come back?</b></td><td data-l="Signal">Retention at day 7 and day 30</td></tr>
+      <tr><td data-l="Question"><b>Do nudges cause real actions?</b></td><td data-l="Signal">Share of nudges followed by a log within 30 minutes</td></tr>
+      <tr><td data-l="Question"><b>Is the fit mechanic motivating or punishing?</b></td><td data-l="Signal">What users do in the 3 days after a hoodie pops: comeback or churn</td></tr>
+      <tr><td data-l="Question"><b>Will they pay?</b></td><td data-l="Signal">Plus trial starts and conversion</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="cp" id="cp-risk" hidden>
+    <h2>How it makes money</h2>
+    <table class="stack"><thead><tr><th>Stream</th><th>How it works</th></tr></thead><tbody>
+      <tr><td data-l="Stream"><b>Free core</b></td><td data-l="How it works">Pet, logging, nudges, quests. Everyone gets the full habit loop.</td></tr>
+      <tr><td data-l="Stream"><b>Cosmetics</b></td><td data-l="How it works">Coins come from habits. Optional coin packs buy clothes and rooms, never stats or shape.</td></tr>
+      <tr><td data-l="Stream"><b>Plus subscription</b></td><td data-l="How it works">Photo meal logging, deeper insights, guided programmes, extra pets.</td></tr>
+      <tr><td data-l="Stream"><b>Teams</b></td><td data-l="How it works">Per-seat licence for company wellness, with team pets and anonymised reports.</td></tr>
+    </tbody></table>
+    <h2>Risks, and what we do about them</h2>
+    <table class="stack"><thead><tr><th>Risk</th><th>Why it matters</th><th>Mitigation</th></tr></thead><tbody>
+      <tr><td data-l="Risk"><b>Body image and disordered eating</b></td><td data-l="Why">A pet that gets fat can shame; calorie counting can feed restriction.</td><td data-l="Mitigation">Symmetric model: under-eating makes Kluska weak, never slim. No numbers on the pet. Kind copy only. Calorie mode opt-in and adults only; plate-quality mode by default. Kluska never dies or gets sick because of you.</td></tr>
+      <tr><td data-l="Risk"><b>Self-reported logs</b></td><td data-l="Why">People forget or cheat.</td><td data-l="Mitigation">Cheating only fools yourself. Steps and sleep sync automatically; photo logs next.</td></tr>
+      <tr><td data-l="Risk"><b>Nudge fatigue</b></td><td data-l="Why">Guilt notifications drive uninstalls.</td><td data-l="Mitigation">At most four a day, timed to the user's routine, quiet hours, snooze.</td></tr>
+      <tr><td data-l="Risk"><b>Novelty fades</b></td><td data-l="Why">Pet apps peak in week one.</td><td data-l="Mitigation">Life stages, friends, events, wardrobe goals.</td></tr>
+      <tr><td data-l="Risk"><b>Health data in the EU</b></td><td data-l="Why">GDPR treats health data as a special category.</td><td data-l="Mitigation">Explicit consent, EU hosting, minimal data, positioned as wellness, not a medical device.</td></tr>
+      <tr><td data-l="Risk"><b>Competition</b></td><td data-l="Why">Finch already owns the self-care pet for mental health.</td><td data-l="Mitigation">Own the physical side: the body-mirroring pet and the fit mechanic.</td></tr>
+    </tbody></table>
+    <div class="verdict"><b>The honest call</b><p style="margin:4px 0 0">The pet getting fat is the hook partners will remember, and the biggest liability. Frame it as Kluska mirroring your balance, not punishing overeating, and test the hoodie moment with real users before building on it.</p></div>
+  </div>
+</section>
+</div>
+
+<script>
+{
+const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='kluska-proto-v2', TARGET=2200, GOAL=2000, IDEAL=48;
+const FOODS=[
+  {id:'oat',name:'Oatmeal with berries',kcal:380,type:'healthy',e:'🥣'},
+  {id:'salad',name:'Chicken salad bowl',kcal:520,type:'healthy',e:'🥗'},
+  {id:'apple',name:'Apple',kcal:80,type:'healthy',e:'🍎'},
+  {id:'salmon',name:'Salmon, rice and veg',kcal:650,type:'balanced',e:'🍱'},
+  {id:'sandw',name:'Ham sandwich',kcal:450,type:'balanced',e:'🥪'},
+  {id:'pizza',name:'Pizza, three slices',kcal:850,type:'treat',e:'🍕'},
+  {id:'burger',name:'Burger and fries',kcal:1100,type:'treat',e:'🍔'},
+  {id:'choc',name:'Chocolate bar',kcal:250,type:'treat',e:'🍫'}];
+const ACTS=[
+  {id:'walk',name:'Walk, 30 min',burn:130,fit:8,mood:6,min:30},
+  {id:'run',name:'Run, 30 min',burn:330,fit:15,mood:8,min:30},
+  {id:'gym',name:'Strength, 45 min',burn:280,fit:14,mood:6,min:45},
+  {id:'yoga',name:'Yoga, 20 min',burn:90,fit:6,mood:12,min:20}];
+const SLEEPS=[{h:5,eng:45,mood:-8},{h:7,eng:82,mood:4},{h:8,eng:95,mood:8}];
+const SLOTS=[['head','Head'],['eyes','Eyes'],['neck','Neck'],['body','Top'],['feet','Feet']];
+const STY={Street:['#ffe0cc','#8a3b00'],Athleisure:['#d8f5e2','#13612f'],Glam:['#ffd6ec','#9b1a5c'],Fancy:['#e4e4ee','#2b2b38'],Cosy:['#fff0c8','#7a5200']};
+const ITEMS=[
+  {id:'snapback',name:'Snapback cap',slot:'head',style:'Street',price:60},
+  {id:'sweatband',name:'Sweatband',slot:'head',style:'Athleisure',price:30},
+  {id:'tiara',name:'Tiara',slot:'head',style:'Glam',price:150},
+  {id:'tophat',name:'Top hat',slot:'head',style:'Fancy',price:120},
+  {id:'beanie',name:'Knit beanie',slot:'head',style:'Cosy',price:40},
+  {id:'pixel',name:'Pixel shades',slot:'eyes',style:'Street',price:80},
+  {id:'sport',name:'Sport shades',slot:'eyes',style:'Athleisure',price:70},
+  {id:'hearts',name:'Heart shades',slot:'eyes',style:'Glam',price:90},
+  {id:'monocle',name:'Monocle',slot:'eyes',style:'Fancy',price:110},
+  {id:'glasses',name:'Round glasses',slot:'eyes',style:'Cosy',price:50},
+  {id:'chain',name:'Gold chain',slot:'neck',style:'Street',price:100},
+  {id:'towel',name:'Gym towel',slot:'neck',style:'Athleisure',price:30},
+  {id:'pearls',name:'Pearl necklace',slot:'neck',style:'Glam',price:140},
+  {id:'bowtie',name:'Bow tie',slot:'neck',style:'Fancy',price:60},
+  {id:'scarf',name:'Striped scarf',slot:'neck',style:'Cosy',price:50},
+  {id:'hoodie',name:'Hoodie',slot:'body',style:'Street',price:120,fit:58},
+  {id:'jersey',name:'Running jersey',slot:'body',style:'Athleisure',price:90,fit:54},
+  {id:'sequin',name:'Sequin top',slot:'body',style:'Glam',price:180,fit:52},
+  {id:'tux',name:'Tux jacket',slot:'body',style:'Fancy',price:200,fit:53},
+  {id:'knit',name:'Chunky knit',slot:'body',style:'Cosy',price:110,fit:64},
+  {id:'sneakers',name:'Street sneakers',slot:'feet',style:'Street',price:90},
+  {id:'runners',name:'Neon runners',slot:'feet',style:'Athleisure',price:100},
+  {id:'boots',name:'Glitter boots',slot:'feet',style:'Glam',price:160},
+  {id:'loafers',name:'Shiny loafers',slot:'feet',style:'Fancy',price:120},
+  {id:'slippers',name:'Fluffy slippers',slot:'feet',style:'Cosy',price:40}];
+const TOPS={hoodie:['#2d7ff9','#1d5fc4'],jersey:['#ff8a00','#cf6a00'],sequin:['#d63384','#a3205f'],tux:['#26252f','#121118'],knit:['#ecd6a6','#c4a46a']};
+const ZONES=[[25,36,'Under-fuelled','#9fb6cc'],[36,56,'Fit','#2fae5b'],[56,68,'Chubby','#f5b400'],[68,82,'Round','#ff8a00'],[82,101,'Very round','#ff5a4e']];
+const PILLARS=[['Water','--water'],['Food','--leaf'],['Move','--move'],['Mind','--mind'],['Sleep','--sleep']];
+const LINES={happy:'Feeling great today!',ok:'Doing alright. Some water would be nice.',sad:'Not my best day…',thirsty:'So thirsty… water, please?',tired:'*yawn* I could use more sleep.',hungry:'My tummy is rumbling.',weak:'I feel wobbly. Can we have a proper meal?'};
+const PUSH={
+  water:{t:'Kluska is thirsty',b:'Drink a glass of water? Log it and Kluska drinks with you.',a:'I drank a glass'},
+  meal:{t:'Kluska is getting hungry',b:'Time for a proper meal. Something green makes the sprout grow.',a:'Log a meal'},
+  move:{t:'Kluska wants a walk',b:"You've been still most of the day. Ten minutes outside counts.",a:'Log activity'},
+  mind:{t:'Kluska seems a bit down',b:'Want to take a short breathing break together?',a:'Breathe now'}};
+
+const hist0=()=>[{d:6,w:50,h:[1,1,0,1,1]},{d:7,w:53,h:[0,0,1,1,0]},{d:8,w:51,h:[1,1,1,0,1]},{d:9,w:49,h:[1,1,1,1,1]},{d:10,w:48,h:[1,0,1,1,1]},{d:11,w:49,h:[1,1,0,1,1]}];
+const fresh=()=>({v:1,day:12,min:485,water:250,kcal:380,burn:0,healthy:1,active:0,mind:false,slept:7,hyd:58,nut:72,eng:82,fit:60,mood:70,w:49,coins:85,streak:11,
+  owned:['hoodie','beanie','scarf','sneakers','glasses'],eq:{head:'beanie',eyes:null,neck:'scarf',body:'hoodie',feet:'sneakers'},tight:[],grat:[],
+  entries:[['07:30','Slept 7 h'],['07:45','Oatmeal with berries, 380 kcal'],['08:00','Glass of water, 250 ml']],
+  claimed:['sleep'],lastNudge:-999,underfed:false,hist:hist0()});
+
+function load(){const hd=window.claude?.hot?.data;if(hd&&hd.v===1)return hd;let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}return s&&s.v===1?s:fresh()}
+let S=load();
+window.claude?.hot?.snapshot?.(()=>S);
+let undo=[],narr=[],busy=false,quiet=false,view='home',tryId=null,shopF='All',pushK=null,say={t:'',until:0},hopNext=false,dropItem=null,breathing=false,brT=[];
+
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const hhmm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const clock=m=>(Math.floor(m/60)%24)+':'+String(m%60).padStart(2,'0');
+const zone=w=>ZONES.find(z=>w<z[1])||ZONES[ZONES.length-1];
+const net=()=>S.kcal-S.burn;
+const over=()=>Math.max(0,net()-TARGET);
+const pct=w=>(clamp(w,25,100)-25)/75*100;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const item=id=>ITEMS.find(i=>i.id===id);
+function snap(){undo.push(JSON.stringify(S));if(undo.length>40)undo.shift()}
+function log(t){S.entries.push([hhmm(S.min),t])}
+function tell(x){narr.unshift({t:'Day '+S.day+', '+clock(S.min),x});narr=narr.slice(0,8)}
+function speak(t,ms=3500){say={t,until:Date.now()+ms};setTimeout(renderBubble,ms+50)}
+
+let tq=[],tOn=false;
+function toast(m){tq.push(m);if(!tOn)nextToast()}
+function nextToast(){const el=$('#toast'),m=tq.shift();if(!m){tOn=false;return}tOn=true;el.textContent=m;el.classList.add('on');setTimeout(()=>{el.classList.remove('on');setTimeout(nextToast,260)},2300)}
+
+function petState(){
+  if(S.underfed||S.w<36)return'weak';
+  if(S.hyd<35)return'thirsty';
+  if(S.nut<30)return'hungry';
+  if(S.eng<35)return'tired';
+  const a=(S.hyd+S.nut+S.eng+S.fit+S.mood)/5;
+  return a>=62?'happy':a>=45?'ok':'sad';
+}
+function quests(){return[
+  {id:'water',l:'Drink 2 litres of water',d:S.water>=GOAL,r:15,p:`${S.water} / ${GOAL} ml`},
+  {id:'meals',l:'Two healthy meals',d:S.healthy>=2,r:15,p:`${Math.min(S.healthy,2)} / 2`},
+  {id:'move',l:'Move 30 minutes',d:S.active>=30,r:20,p:`${Math.min(S.active,30)} / 30 min`},
+  {id:'mind',l:'One mind moment',d:S.mind,r:10,p:S.mind?'Done':'Breathe or note one good thing'},
+  {id:'sleep',l:'Sleep 7 hours or more',d:S.slept>=7,r:10,p:S.slept?S.slept+' h logged':'Log it this morning'}]}
+
+/* ---------- pet drawing ---------- */
+function geom(w){const bw=clamp(62+(w-48)*1.3,50,118),bh=clamp(60+(w-48)*.45,52,84),cx=120,gy=200,cy=gy-bh-2;return{bw,bh,cx,gy,cy,ey:cy-bh*.25,by:cy+bh*.2,dx:clamp(bw*.34,18,30)}}
+function shoe(x,y,id){
+  switch(id){
+    case'sneakers':return`<ellipse cx="${x}" cy="${y}" rx="17" ry="9.5" fill="#fff" stroke="#d8cfc4" stroke-width="2"/><path d="M${x-16} ${y+4}h32" stroke="#d8cfc4" stroke-width="3"/><path d="M${x-9} ${y-1}q8 -6 16 0" stroke="#ff3b3b" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    case'runners':return`<ellipse cx="${x}" cy="${y}" rx="17" ry="9.5" fill="#a6f23d" stroke="#1b1b24" stroke-width="2"/><path d="M${x-15} ${y+4}h30" stroke="#1b1b24" stroke-width="3.5"/><path d="M${x-8} ${y-3}l12 4" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
+    case'boots':return`<rect x="${x-15}" y="${y-22}" width="30" height="31" rx="11" fill="#ff7ac2"/><ellipse cx="${x}" cy="${y+6}" rx="17" ry="5" fill="#d8559c"/>${[[-7,-14],[5,-8],[-3,-2],[8,-17]].map(p=>`<circle cx="${x+p[0]}" cy="${y+p[1]}" r="1.8" fill="#fff"/>`).join('')}`;
+    case'loafers':return`<ellipse cx="${x}" cy="${y}" rx="17" ry="9" fill="#5a3220"/><ellipse cx="${x-5}" cy="${y-3}" rx="6" ry="2.5" fill="#fff" opacity=".4"/><rect x="${x-6}" y="${y-6}" width="12" height="4" rx="2" fill="#f5b400"/>`;
+    case'slippers':return`<ellipse cx="${x}" cy="${y}" rx="18" ry="10" fill="#ffd1e8" stroke="#fff" stroke-width="3" stroke-dasharray="2 3"/><circle cx="${x}" cy="${y-7}" r="6" fill="#fff"/>`;
+  }return'';
+}
+function petSVG(k,o={}){
+  let st=petState();if(o.bare&&st!=='weak')st='happy';
+  const {bw,bh,cx,gy,cy,ey,by,dx}=geom(S.w),weak=st==='weak';
+  const fill=weak?'#efb7ae':'#ff7d6e',shade=weak?'#d79c93':'#e8574b',belly=weak?'#f7d6cf':'#ffd7c8',ink='#2a1d1a';
+  const my=ey+17,cid='bc'+k;
+  const eq=Object.assign({},o.eq||S.eq);if(!o.eq&&dropItem)eq.body=dropItem;
+  const tc=eq.body?TOPS[eq.body]:null;
+  let s=`<defs><clipPath id="${cid}"><ellipse cx="${cx}" cy="${cy}" rx="${bw}" ry="${bh}"/></clipPath></defs>`;
+  s+=`<ellipse cx="${cx}" cy="${gy+4}" rx="${bw*.95}" ry="9" fill="#000" opacity=".13"/>`;
+  s+=`<g id="petg${k}"${hopNext&&k==='home'?' class="hop"':''}><g class="breath${o.deep?' deep':''}">`;
+  if(!eq.feet)s+=`<ellipse cx="${cx-bw*.45}" cy="${gy-3}" rx="15" ry="8" fill="${shade}"/><ellipse cx="${cx+bw*.45}" cy="${gy-3}" rx="15" ry="8" fill="${shade}"/>`;
+  const ac=tc?tc[0]:shade,ax=bw*.97,ay=cy+bh*.18;
+  s+=`<ellipse cx="${cx-ax}" cy="${ay}" rx="9" ry="15" fill="${ac}" transform="rotate(22 ${cx-ax} ${ay})"/><ellipse cx="${cx+ax}" cy="${ay}" rx="9" ry="15" fill="${ac}" transform="rotate(-22 ${cx+ax} ${ay})"/>`;
+  s+=`<ellipse cx="${cx}" cy="${cy}" rx="${bw}" ry="${bh}" fill="${shade}"/><g clip-path="url(#${cid})"><ellipse cx="${cx-bw*.08}" cy="${cy-bh*.09}" rx="${bw*.96}" ry="${bh*.93}" fill="${fill}"/><ellipse cx="${cx}" cy="${cy+bh*.42}" rx="${bw*.58}" ry="${bh*.45}" fill="${belly}"/>`;
+  if(tc){
+    const [c,c2]=tc,b=eq.body;
+    s+=`<g${b===dropItem&&!o.eq?' class="dropoff"':''}><rect x="${cx-bw-6}" y="${by}" width="${bw*2+12}" height="${bh*1.2}" fill="${c}"/><rect x="${cx-bw-6}" y="${by-5}" width="${bw*2+12}" height="10" rx="5" fill="${c2}"/>`;
+    if(b==='hoodie')s+=`<rect x="${cx-bw*.36}" y="${cy+bh*.5}" width="${bw*.72}" height="${bh*.3}" rx="9" fill="${c2}" opacity=".7"/><path d="M${cx-8} ${by+4}v16M${cx+8} ${by+4}v16" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`;
+    if(b==='jersey')s+=`<path d="M${cx-bw} ${by+8}l18 ${bh}M${cx+bw} ${by+8}l-18 ${bh}" stroke="#fff" stroke-width="4"/><text x="${cx}" y="${cy+bh*.72}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="24" fill="#fff">7</text>`;
+    if(b==='sequin')for(let i=0;i<40;i++)s+=`<circle cx="${cx-bw+((i*37)%97)/97*bw*2}" cy="${by+7+((i*53)%89)/89*bh*.85}" r="1.9" fill="#ffd6ec"/>`;
+    if(b==='tux')s+=`<path d="M${cx-15} ${by-5}L${cx} ${by+bh*.5}L${cx+15} ${by-5}z" fill="#fff"/><path d="M${cx-15} ${by-5}L${cx-3} ${by+bh*.48}M${cx+15} ${by-5}L${cx+3} ${by+bh*.48}" stroke="#4a4858" stroke-width="3"/><circle cx="${cx}" cy="${by+bh*.6}" r="2.6" fill="#f5b400"/><circle cx="${cx}" cy="${by+bh*.75}" r="2.6" fill="#f5b400"/>`;
+    if(b==='knit')for(let r=0;r<3;r++)s+=`<path d="M${cx-bw} ${by+14+r*14}${Array.from({length:Math.ceil(bw/6)},()=>'l6 -6l6 6').join('')}" stroke="${c2}" stroke-width="3" fill="none"/>`;
+    s+=`</g>`;
+  }
+  s+=`</g><ellipse cx="${cx-bw*.45}" cy="${cy-bh*.5}" rx="${bw*.18}" ry="${bh*.1}" fill="#fff" opacity=".45" transform="rotate(-28 ${cx-bw*.45} ${cy-bh*.5})"/>`;
+  // neck
+  const arc=(n,f)=>{let a='';for(let i=0;i<n;i++){const t=i/(n-1),x=(1-t)**2*(cx-bw*.5)+2*(1-t)*t*cx+t**2*(cx+bw*.5),y=(1-t)**2*(by-8)+2*(1-t)*t*(by+18)+t**2*(by-8);a+=f(x,y,i)}return a};
+  if(eq.neck==='scarf')s+=`<g clip-path="url(#${cid})"><rect x="${cx-bw}" y="${by-8}" width="${bw*2}" height="13" fill="#e2508f"/><path d="M${cx-bw} ${by-2}H${cx+bw}" stroke="#fff" stroke-width="3" stroke-dasharray="8 8"/></g><rect x="${cx+bw*.35}" y="${by-2}" width="14" height="30" rx="4" fill="#e2508f" transform="rotate(-8 ${cx+bw*.35} ${by})"/>`;
+  if(eq.neck==='towel')s+=`<g clip-path="url(#${cid})"><rect x="${cx-bw}" y="${by-9}" width="${bw*2}" height="12" fill="#fff"/></g><rect x="${cx-bw*.62}" y="${by-6}" width="15" height="34" rx="4" fill="#fff" stroke="#dcd6ce"/><rect x="${cx+bw*.62-15}" y="${by-6}" width="15" height="34" rx="4" fill="#fff" stroke="#dcd6ce"/><path d="M${cx-bw*.62} ${by+22}h15M${cx+bw*.62-15} ${by+22}h15" stroke="#2d7ff9" stroke-width="3"/>`;
+  if(eq.neck==='chain')s+=`<path d="M${cx-bw*.5} ${by-8}Q${cx} ${by+18} ${cx+bw*.5} ${by-8}" stroke="#f5b400" stroke-width="4.5" fill="none" stroke-dasharray="5 2"/><circle cx="${cx}" cy="${by+9}" r="6" fill="#f5b400" stroke="#c98f00" stroke-width="2"/>`;
+  if(eq.neck==='pearls')s+=arc(11,(x,y)=>`<circle cx="${x}" cy="${y}" r="3.6" fill="#fff" stroke="#e3d9e6" stroke-width="1.2"/>`);
+  if(eq.neck==='bowtie')s+=`<path d="M${cx} ${by}l-15 -9v18zM${cx} ${by}l15 -9v18z" fill="#1d1c26"/><circle cx="${cx}" cy="${by}" r="4.5" fill="#3d3b4c"/>`;
+  // face
+  if(st==='tired'||(weak&&S.eng<35))s+=`<path d="M${cx-dx-6} ${ey}q6 5 12 0M${cx+dx-6} ${ey}q6 5 12 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  else{const r=weak?4.5:5.5,ry=weak?5:7;s+=`<g class="eyes"><ellipse cx="${cx-dx}" cy="${ey}" rx="${r}" ry="${ry}" fill="${ink}"/><ellipse cx="${cx+dx}" cy="${ey}" rx="${r}" ry="${ry}" fill="${ink}"/><circle cx="${cx-dx-1.6}" cy="${ey-2.6}" r="1.8" fill="#fff"/><circle cx="${cx+dx-1.6}" cy="${ey-2.6}" r="1.8" fill="#fff"/></g>`}
+  s+=`<ellipse cx="${cx-dx-9}" cy="${ey+11}" rx="7" ry="4" fill="#ff3d6a" opacity="${weak?.12:.32}"/><ellipse cx="${cx+dx+9}" cy="${ey+11}" rx="7" ry="4" fill="#ff3d6a" opacity="${weak?.12:.32}"/>`;
+  const M={happy:`M${cx-8} ${my}q8 9 16 0`,ok:`M${cx-6} ${my+2}q6 4 12 0`,sad:`M${cx-7} ${my+5}q7 -7 14 0`,tired:`M${cx-5} ${my+3}h10`,weak:`M${cx-8} ${my+3}q4 -4 8 0q4 4 8 0`};
+  if(st==='thirsty')s+=`<ellipse cx="${cx}" cy="${my+3}" rx="5" ry="6" fill="${ink}"/><ellipse cx="${cx}" cy="${my+7}" rx="3.5" ry="2.5" fill="#ff6f8f"/>`;
+  else if(st==='hungry')s+=`<circle cx="${cx}" cy="${my+3}" r="4" fill="none" stroke="${ink}" stroke-width="3"/>`;
+  else s+=`<path d="${M[st]}" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  // eyewear
+  const heart=(x,y,z)=>`M${x} ${y+z*.7}C${x-z*1.4} ${y-z*.2} ${x-z*.7} ${y-z*1.2} ${x} ${y-z*.45}C${x+z*.7} ${y-z*1.2} ${x+z*1.4} ${y-z*.2} ${x} ${y+z*.7}z`;
+  if(eq.eyes==='glasses')s+=`<g fill="#fff" fill-opacity=".25" stroke="${ink}" stroke-width="2.5"><circle cx="${cx-dx}" cy="${ey}" r="11"/><circle cx="${cx+dx}" cy="${ey}" r="11"/><path d="M${cx-dx+11} ${ey}h${dx*2-22}" fill="none"/></g>`;
+  if(eq.eyes==='sport')s+=`<path d="M${cx-dx-16} ${ey-2}H${cx-bw*.95}M${cx+dx+16} ${ey-2}H${cx+bw*.95}" stroke="#1b2a4a" stroke-width="4"/><rect x="${cx-dx-16}" y="${ey-9}" width="${dx*2+32}" height="16" rx="8" fill="#1b2a4a"/><path d="M${cx-dx-9} ${ey-3}h${dx*2+18}" stroke="#6fd3ff" stroke-width="3" stroke-linecap="round"/>`;
+  if(eq.eyes==='pixel')s+=`<rect x="${cx-dx-13}" y="${ey-8}" width="${dx*2+26}" height="6" fill="#111"/><rect x="${cx-dx-11}" y="${ey-2}" width="22" height="9" fill="#111"/><rect x="${cx+dx-11}" y="${ey-2}" width="22" height="9" fill="#111"/><rect x="${cx-dx-7}" y="${ey}" width="4" height="4" fill="#fff"/><rect x="${cx+dx-7}" y="${ey}" width="4" height="4" fill="#fff"/>`;
+  if(eq.eyes==='hearts')s+=`<path d="M${cx-dx+10} ${ey-2}h${dx*2-20}" stroke="#b3166a" stroke-width="2.5"/><path d="${heart(cx-dx,ey,12)}" fill="#ff4f9a" stroke="#b3166a" stroke-width="2"/><path d="${heart(cx+dx,ey,12)}" fill="#ff4f9a" stroke="#b3166a" stroke-width="2"/>`;
+  if(eq.eyes==='monocle')s+=`<circle cx="${cx+dx}" cy="${ey}" r="11" fill="#fff" fill-opacity=".2" stroke="#d29b00" stroke-width="2.6"/><path d="M${cx+dx+7} ${ey+9}q12 18 2 34" stroke="#d29b00" stroke-width="1.6" fill="none" stroke-dasharray="3 2"/>`;
+  // head and sprout
+  const sprout=y=>{const d=S.nut<45,lc=d?'#a3a25a':'#3fbf6a';return`<path d="M${cx} ${y}v-16" stroke="#2f8f4c" stroke-width="3" stroke-linecap="round"/><path d="M${cx} ${y-14}q-14 -12 -24 -4q12 6 24 4z" fill="${lc}" transform="rotate(${d?-40:0} ${cx} ${y-14})"/><path d="M${cx} ${y-14}q14 -12 24 -4q-12 6 -24 4z" fill="${lc}" transform="rotate(${d?40:0} ${cx} ${y-14})"/>`};
+  let sp=cy-bh+3;
+  if(eq.head==='beanie'){s+=`<path d="M${cx-bw*.72} ${cy-bh*.6}Q${cx-bw*.74} ${cy-bh*1.24} ${cx} ${cy-bh*1.2}Q${cx+bw*.74} ${cy-bh*1.24} ${cx+bw*.72} ${cy-bh*.6}z" fill="#13a89e"/><rect x="${cx-bw*.76}" y="${cy-bh*.68}" width="${bw*1.52}" height="11" rx="5.5" fill="#0d7a73"/>`;sp=cy-bh*1.2}
+  if(eq.head==='snapback'){s+=`<path d="M${cx-bw*.66} ${cy-bh*.66}Q${cx-bw*.68} ${cy-bh*1.18} ${cx} ${cy-bh*1.15}Q${cx+bw*.68} ${cy-bh*1.18} ${cx+bw*.66} ${cy-bh*.66}z" fill="#222"/><ellipse cx="${cx+bw*.62}" cy="${cy-bh*.68}" rx="${bw*.42}" ry="6" fill="#ff6b00"/><path d="M${cx-bw*.3} ${cy-bh*.9}h${bw*.6}" stroke="#ff6b00" stroke-width="4" stroke-linecap="round"/>`;sp=cy-bh*1.15}
+  if(eq.head==='sweatband')s+=`<g clip-path="url(#${cid})"><rect x="${cx-bw}" y="${cy-bh*.66}" width="${bw*2}" height="11" fill="#fff"/><rect x="${cx-bw}" y="${cy-bh*.66+4}" width="${bw*2}" height="3" fill="#ff3b3b"/></g>`;
+  if(eq.head==='tophat'){const hy=cy-bh*.86;s+=`<rect x="${cx-bw*.36}" y="${hy-40}" width="${bw*.72}" height="40" rx="4" fill="#1d1c26"/><rect x="${cx-bw*.36}" y="${hy-12}" width="${bw*.72}" height="8" fill="#c9971c"/><ellipse cx="${cx}" cy="${hy}" rx="${bw*.62}" ry="7" fill="#1d1c26"/>`;sp=hy-40}
+  s+=sprout(sp);
+  if(eq.head==='tiara'){const t=cy-bh+6;s+=`<path d="M${cx-20} ${t}L${cx-13} ${t-12}L${cx-6} ${t-4}L${cx} ${t-18}L${cx+6} ${t-4}L${cx+13} ${t-12}L${cx+20} ${t}z" fill="#dfe3ee" stroke="#a8aec0" stroke-width="2"/><circle cx="${cx}" cy="${t-8}" r="3.6" fill="#ff4f9a"/>`}
+  if(eq.feet)s+=shoe(cx-bw*.45,gy-3,eq.feet)+shoe(cx+bw*.45,gy-3,eq.feet);
+  s+=`</g></g>`;
+  if(!o.bare){
+    const top=sp-16;
+    if(st==='thirsty')s+=`<circle cx="${cx+bw*.8}" cy="${top-4}" r="16" fill="#fff"/><circle cx="${cx+bw*.62}" cy="${top+16}" r="4" fill="#fff"/><path d="M${cx+bw*.8} ${top-14}q8 10 0 18q-8 -8 0 -18z" fill="#2d7ff9"/>`;
+    if(st==='tired')s+=`<text x="${cx+bw*.7}" y="${top+10}" font-family="Fredoka,sans-serif" font-weight="600" font-size="20" fill="#5b6cff">z</text><text x="${cx+bw*.7+14}" y="${top-4}" font-family="Fredoka,sans-serif" font-weight="600" font-size="15" fill="#5b6cff">z</text>`;
+  }
+  return s;
+}
+function sceneSVG(k,room,o={}){
+  const h=(S.min/60)%24,night=h<6||h>=21;
+  const sky=night?'#26306a':h<9?'#ffc6a1':h<17?'#8fd0ff':'#ff9e6b';
+  let r='';
+  if(room){
+    r+=`<rect width="360" height="250" fill="var(--wall)"/><rect y="172" width="360" height="78" fill="var(--floor)"/><ellipse cx="180" cy="226" rx="120" ry="18" fill="var(--rug)"/>`;
+    r+=`<rect x="22" y="26" width="88" height="76" rx="10" fill="${sky}" stroke="#fff" stroke-width="6"/>`;
+    r+=night?`<circle cx="82" cy="50" r="10" fill="#fff6d6"/><circle cx="87" cy="46" r="9" fill="${sky}"/><circle cx="44" cy="44" r="1.6" fill="#fff"/><circle cx="58" cy="76" r="1.4" fill="#fff"/>`:`<circle cx="${h<12?44:84}" cy="52" r="11" fill="#fff2b3"/>`;
+    r+=`<path d="M66 29v70M25 64h82" stroke="#fff" stroke-width="5"/>`;
+    const fill=S.hyd/100;
+    r+=`<path d="M294 214h44l-5 14h-34z" fill="#fff" stroke="#e8d6c4" stroke-width="2"/><ellipse cx="316" cy="215" rx="${19*Math.max(fill,.08)}" ry="3" fill="#2d7ff9" opacity="${.25+fill*.75}"/>`;
+    const kb=Math.round(S.nut/20);
+    r+=`<path d="M22 214h44l-5 14h-34z" fill="#fff" stroke="#e8d6c4" stroke-width="2"/>`;
+    for(let i=0;i<kb;i++)r+=`<circle cx="${30+i*7}" cy="${212-(i%2)*3}" r="4" fill="${i%2?'#3fbf6a':'#ff8a00'}"/>`;
+  }
+  return `<svg viewBox="0 0 360 250" preserveAspectRatio="xMidYMax ${room?'slice':'meet'}" aria-hidden="true">${r}<g transform="translate(60,22)">${petSVG(k,Object.assign({deep:breathing},o))}</g></svg>`;
+}
+function crop(slot){
+  const g=geom(S.w);let y,z;
+  if(slot==='head'){z=Math.max(118,g.bw*1.55);y=g.cy-g.bh*1.05}
+  else if(slot==='eyes'){z=Math.max(84,g.dx*2+52);y=g.ey}
+  else if(slot==='neck'){z=Math.max(100,g.bw*1.35);y=g.by+6}
+  else if(slot==='body'){z=g.bw*2+40;y=g.cy+g.bh*.12}
+  else{z=Math.max(100,g.bw+64);y=g.gy-10}
+  return `${g.cx-z/2} ${y-z/2} ${z} ${z}`;
+}
+const mini=i=>`<svg viewBox="${crop(i.slot)}" aria-hidden="true">${petSVG('m'+i.id+Math.random().toString(36).slice(2,6),{eq:{[i.slot]:i.id},bare:true})}</svg>`;
+const styTag=s=>`<span class="sty" style="background:${STY[s][0]};color:${STY[s][1]}">${s}</span>`;
+function lookName(eq){
+  const ids=Object.values(eq).filter(Boolean);if(!ids.length)return['Au naturel','Nothing on. Kluska is just Kluska.'];
+  const c={};ids.forEach(id=>{const s=item(id).style;c[s]=(c[s]||0)+1});
+  const [bs,bn]=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
+  if(bn>=3)return[`Full ${bs} look`,`${bn} ${bs} pieces. Style sets could unlock a bonus pose later.`];
+  return ids.length>=3?['Mix and match',`${ids.length} pieces from ${Object.keys(c).length} styles`]:['Casual',`${ids.length} piece${ids.length>1?'s':''} on`];
+}
+function renderPet(){
+  $('#sc-home').innerHTML=sceneSVG('home',true);
+  $('#sc-mind').innerHTML=sceneSVG('mind',false);
+  hopNext=false;
+}
+function renderBubble(){$('#bubble').textContent=say.until>Date.now()?say.t:LINES[petState()]}
+function fx(kind,e){const l=$('#fxl'),d=document.createElement('div');d.className='fx '+kind;if(e)d.textContent=e;l.appendChild(d);setTimeout(()=>d.remove(),950)}
+
+/* ---------- render ---------- */
+function render(){
+  const z=zone(S.w),st=petState();
+  $('#sbTime').textContent=clock(S.min);$('#sbDay').textContent='Day '+S.day;
+  $('#coins').textContent=S.coins;$('#streak').textContent=S.streak+(S.streak===1?' day':' days');
+  const moodWord={happy:'happy',ok:'okay',sad:'a bit sad',thirsty:'thirsty',tired:'tired',hungry:'hungry',weak:'weak'}[st];
+  $('#sizeLine').textContent=z[2]+', '+moodWord;
+  renderPet();renderBubble();
+  const ms=[['Water',S.hyd,'--water'],['Food',S.nut,'--leaf'],['Energy',S.eng,'--sleep'],['Fitness',S.fit,'--move'],['Mood',S.mood,'--mind']];
+  $('#meters').innerHTML=ms.map(m=>`<div class="mt"><b>${m[0]}</b><div class="bar"><span style="width:${Math.round(m[1])}%;background:var(${m[2]})"></span></div></div>`).join('');
+  const fitted=ITEMS.filter(i=>i.fit&&S.owned.includes(i.id));
+  const o=over(),n=net();
+  let cmp;
+  if(S.underfed)cmp='Kluska ran on too little yesterday. A proper meal brings the energy back.';
+  else if(o>0)cmp=`${o} kcal over today. On you that's about ${(o/7700).toFixed(2)} kg, invisible for weeks. On Kluska it shows tonight.`;
+  else if(n>TARGET*.7)cmp='Right on balance today. Kluska stays in shape with you.';
+  else cmp=`${TARGET-n} kcal of room left today. Kluska mirrors your balance, in both directions.`;
+  $('#shape').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="zn">${z[2]}</span><span class="small">Kluska's shape</span></div>
+    <div class="track">${ZONES.map(q=>`<span style="flex:${q[1]-q[0]};background:${q[3]}"></span>`).join('')}${fitted.map(i=>`<i class="lim" style="left:${pct(i.fit)}%" title="${i.name}"></i>`).join('')}<b class="ptr" style="left:${pct(S.w)}%"></b></div>
+    <p class="cmp">${fitted.length?`Dashed line${fitted.length>1?'s':''}: where Kluska's tops stop fitting. `:''}${cmp}</p>`;
+  const qs=quests();
+  $('#qcount').textContent=qs.filter(q=>q.d).length+' of 5 done';
+  $('#quests').innerHTML=qs.map(q=>`<div class="quest${q.d?' done':''}"><span class="ck"></span><div><div class="ql">${q.l}</div><div class="qp">${q.p}</div></div><span class="qr">+${q.r}</span></div>`).join('');
+  // log
+  $('#wprog').textContent=`${S.water} / ${GOAL} ml`;$('#wbar').style.width=Math.min(100,S.water/GOAL*100)+'%';
+  $('#kprog').textContent=`${n} / ${TARGET} kcal net`;
+  $('#sleeps').innerHTML=SLEEPS.map(x=>`<button class="btn${S.slept===x.h?' pri':''}" data-act="sleep" data-h="${x.h}">${x.h} hours</button>`).join('');
+  $('#today').innerHTML=S.entries.length?S.entries.slice().reverse().map(e=>`<li><b>${e[0]}</b><span>${esc(e[1])}</span></li>`).join(''):'<li><span>Nothing logged yet today.</span></li>';
+  $('#glist').innerHTML=S.grat.slice(-3).reverse().map(g=>`<li><b>Day ${g[0]}</b><span>${esc(g[1])}</span></li>`).join('');
+  renderShop();renderCloset();renderWeek();renderPush();renderConsole();
+}
+function renderShop(){
+  const t=tryId&&item(tryId),eq=Object.assign({},S.eq);if(t)eq[t.slot]=t.id;
+  $('#sc-shop').innerHTML=sceneSVG('shop',true,{eq,bare:true});
+  let pv='<div class="t">Tap any item to try it on<small>'+lookName(S.eq)[0]+' right now</small></div>';
+  if(t){const own=S.owned.includes(t.id),on=S.eq[t.slot]===t.id,tight=t.fit&&S.w>t.fit;
+    const sub=(tight?'Too tight for Kluska right now':t.fit?'Fitted top':'Always fits')+', '+t.price+' coins in the app';
+    const b=!own?`<button class="btn pri" data-act="get" data-id="${t.id}">Get it, free</button>`:tight?'<button class="btn" disabled>Too tight</button>':on?'<button class="btn" disabled>Wearing</button>':`<button class="btn dark" data-act="wear" data-id="${t.id}">Wear it</button>`;
+    pv=`<div class="t">${t.name} ${styTag(t.style)}<small>${sub}</small></div>${b}`}
+  $('#shopPv').innerHTML=pv;
+  $('#chips').innerHTML=['All'].concat(Object.keys(STY)).map(f=>`<button class="chip" data-act="filter" data-f="${f}" aria-pressed="${shopF===f}">${f}</button>`).join('');
+  $('#shopList').innerHTML=SLOTS.map(([sl,lab])=>{const its=ITEMS.filter(i=>i.slot===sl&&(shopF==='All'||i.style===shopF));if(!its.length)return'';
+    return `<div class="sec"><h3>${lab}${sl==='body'?' <small>fitted</small>':''}</h3><div class="sgrid">${its.map(i=>{const own=S.owned.includes(i.id),tight=i.fit&&S.w>i.fit;
+      return `<button class="btn sitem${i.id===tryId?' tr':S.eq[i.slot]===i.id?' on':''}${tight?' tight':''}" data-act="try" data-id="${i.id}">${mini(i)}<span class="n3">${i.name}</span><span class="s3">${i.style}, ${own?(S.eq[i.slot]===i.id?'wearing':'owned'):'free'}</span></button>`}).join('')}</div></div>`}).join('');
+}
+function renderCloset(){
+  $('#sc-closet').innerHTML=sceneSVG('closet',true,{bare:true});
+  const [ln,ls]=lookName(S.eq);$('#lookName').textContent=ln;$('#lookSub').textContent=ls;
+  $('#closetList').innerHTML=SLOTS.map(([sl,lab])=>{const its=ITEMS.filter(i=>i.slot===sl&&S.owned.includes(i.id));
+    const body=its.length?`<div class="slotrow">${its.map(i=>{const on=S.eq[sl]===i.id,tight=i.fit&&S.w>i.fit;
+      return `<button class="btn sitem${on?' on':''}${tight?' tight':''}" data-act="wear" data-id="${i.id}"${tight?' disabled':''}>${mini(i)}<span class="n3">${i.name}</span><span class="s3">${tight?'Too tight':on?'Wearing':i.style}</span></button>`}).join('')}</div>`
+      :`<div class="card row" style="align-items:center;justify-content:space-between"><span class="small">Nothing here yet</span><button class="btn" data-act="go" data-v="shop">Visit the shop</button></div>`;
+    return `<div class="sec"><h3>${lab}<small>${sl==='body'?'fitted, locks if Kluska outgrows it':'always fits'}</small></h3>${body}</div>`}).join('');
+}
+function renderWeek(){
+  const pts=S.hist.concat([{d:S.day,w:S.w,h:todayHab()}]);
+  const x0=34,x1=318,y=w=>150-(clamp(w,25,95)-25)/70*135,xs=i=>x0+(x1-x0)*i/(pts.length-1);
+  let s=`<rect x="${x0-14}" y="${y(56)}" width="${x1-x0+28}" height="${y(36)-y(56)}" rx="8" fill="#2fae5b" opacity=".14"/><text x="${x0-10}" y="${y(56)+18}" font-size="13" font-weight="800" fill="#2a8a4a" font-family="Nunito,sans-serif">Fit zone</text>`;
+  s+=`<polyline points="${pts.map((p,i)=>xs(i)+','+y(p.w)).join(' ')}" fill="none" stroke="#ff6b5e" stroke-width="3.5" stroke-linejoin="round"/>`;
+  s+=pts.map((p,i)=>`<circle cx="${xs(i)}" cy="${y(p.w)}" r="${i===pts.length-1?7:4.5}" fill="${i===pts.length-1?'#ff6b5e':'var(--app2)'}" stroke="#ff6b5e" stroke-width="3"/><text x="${xs(i)}" y="168" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" opacity=".6" font-family="Nunito,sans-serif">${i===pts.length-1?'Today':'D'+p.d}</text>`).join('');
+  $('#wchart').innerHTML=s;
+  $('#hgrid').innerHTML='<span></span>'+pts.map((p,i)=>`<span class="dh">${i===pts.length-1?'Now':'D'+p.d}</span>`).join('')+PILLARS.map((pl,r)=>`<span>${pl[0]}</span>`+pts.map(p=>`<i style="${p.h[r]?'background:var('+pl[1]+')':''}"></i>`).join('')).join('');
+  const hits=S.hist.reduce((a,p)=>a+p.h.reduce((x,y)=>x+y,0),0);
+  $('#hits').textContent=`${hits} of ${S.hist.length*5} hit, last ${S.hist.length} days`;
+}
+const todayHab=()=>[S.water>=GOAL,S.healthy>=2,S.active>=30,S.mind,S.slept>=7].map(Number);
+function renderPush(){
+  const el=$('#push');
+  if(!pushK){el.hidden=true;el.innerHTML='';return}
+  const p=PUSH[pushK];el.hidden=false;
+  el.innerHTML=`<div class="ph"><svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#ff7d6e"/><circle cx="9" cy="11" r="1.8" fill="#2a1d1a"/><circle cx="15" cy="11" r="1.8" fill="#2a1d1a"/><path d="M9.5 15q2.5 2 5 0" stroke="#2a1d1a" stroke-width="1.6" fill="none"/></svg>Kluska<span>now</span></div><div class="pt">${p.t}</div><div class="pb">${p.b}</div><div class="row"><button class="btn pri" data-act="pushyes">${p.a}</button><button class="btn" data-act="pushno">Later</button></div>`;
+}
+function renderConsole(){
+  $('#cnow').textContent='Day '+S.day+', '+clock(S.min);
+  $('#narr').innerHTML=narr.length?narr.map(n=>`<li><b>${n.t}</b>${esc(n.x)}</li>`).join(''):'<li><b>Ready</b>Run the scenarios in order, or tap around the app. Each action explains itself here.</li>';
+  const L=[['Hydration',Math.round(S.hyd)+'%'],['Nutrition',Math.round(S.nut)+'%'],['Energy',Math.round(S.eng)+'%'],['Fitness',Math.round(S.fit)+'%'],['Mood',Math.round(S.mood)+'%'],['Net kcal',net()+' / '+TARGET],['Water',S.water+' ml'],['Shape index',S.w.toFixed(1)]];
+  $('#live').innerHTML=L.map(l=>`<div><span>${l[0]}</span><b>${l[1]}</b></div>`).join('');
+  $$('[data-act=sc]').forEach(b=>b.disabled=busy);
+}
+
+/* ---------- mechanics ---------- */
+function after(){checkFit();checkQuests();save();render()}
+function shift(prevOver){S.w=clamp(S.w+(over()-prevOver)/100*1.8,25,100)}
+function checkFit(){
+  const b=S.eq.body,it=b&&item(b);
+  if(it&&it.fit&&S.w>it.fit){
+    S.eq.body=null;if(!S.tight.includes(b))S.tight.push(b);dropItem=b;
+    setTimeout(()=>{dropItem=null;renderPet()},1250);
+    toast(`The ${it.name.toLowerCase()} doesn't fit Kluska anymore`);
+    tell(`Kluska outgrew the ${it.name.toLowerCase()}. It stays in the wardrobe, locked until Kluska is back in shape. Loss aversion on something the user chose and earned.`);
+  }
+  S.tight=S.tight.filter(id=>{const i=item(id);if(S.w<=i.fit){if(!S.eq.body)S.eq.body=id;toast(`The ${i.name.toLowerCase()} fits again. Kluska put it back on.`);tell(`Back in shape, so the ${i.name.toLowerCase()} unlocks and goes straight back on. The reward for the comeback is visible, not a number.`);return false}return true});
+}
+function checkQuests(){for(const q of quests())if(q.d&&!S.claimed.includes(q.id)){S.claimed.push(q.id);S.coins+=q.r;if(!quiet)toast(`Quest done: ${q.l}, +${q.r} coins`)}}
+function decay(){
+  S.hyd=clamp(S.hyd-7);S.nut=clamp(S.nut-(S.kcal<TARGET*.3?6:4));S.eng=clamp(S.eng-2.5);S.fit=clamp(S.fit-.4);
+  S.mood=clamp(S.mood-((S.hyd<35||S.nut<30)?3:.6));
+}
+function addWater(ml){
+  snap();S.water+=ml;S.hyd=clamp(S.hyd+ml/250*15);S.coins+=ml/125;
+  log((ml===250?'Glass':'Bottle')+' of water, '+ml+' ml');
+  speak(pick(['Ahh, so refreshing!','Glug glug. Thank you!','Cheers! Water buddies.']));fx('drop');hopNext=true;
+  tell(`Water logged: ${ml} ml. Kluska drinks too and its bowl fills up. Thirst nudges come back when hydration drops under 45%.`);
+  after();
+}
+function eat(id){
+  const f=FOODS.find(x=>x.id===id),p=over();snap();
+  S.kcal+=f.kcal;
+  if(f.type==='healthy'){S.nut=clamp(S.nut+22);S.mood=clamp(S.mood+4);S.healthy++;S.coins+=5}
+  else if(f.type==='balanced'){S.nut=clamp(S.nut+16);S.coins+=3}
+  else{S.nut=clamp(S.nut+6);S.mood=clamp(S.mood+5)}
+  shift(p);if(S.kcal>=TARGET*.4)S.underfed=false;
+  log(`${f.name}, ${f.kcal} kcal`);fx('food',f.e);
+  const o=over();
+  if(o>p){speak(pick(['Oof, I feel round.','Mmm… my belly is getting big.','Too full… tummy getting snug.']));tell(`${f.name} pushed today ${o} kcal over target. Kluska puts it on right away. On a real body that's about ${(o/7700).toFixed(2)} kg, too small to notice for weeks.`)}
+  else{hopNext=true;speak(f.type==='healthy'?pick(['Yum! My sprout loves greens.','Crunchy and fresh!']):f.type==='treat'?'A treat! Yummy.':'Tasty and filling!');tell(`${f.name} logged as ${f.type}. Healthy plates grow Kluska's sprout and earn coins. Treats are allowed; they just count toward the day.`)}
+  after();
+}
+function move(id){
+  const a=ACTS.find(x=>x.id===id),p=over();snap();
+  S.burn+=a.burn;S.active+=a.min;S.fit=clamp(S.fit+a.fit);S.mood=clamp(S.mood+a.mood);S.eng=clamp(S.eng-6);S.coins+=8;
+  shift(p);log(`${a.name}, about ${a.burn} kcal`);hopNext=true;speak(pick(["Wheee! Let's go again!",'I feel strong!','That was fun!']));
+  tell(`${a.name} logged. Movement lifts fitness and mood, and pulls Kluska back toward fit when the day runs over. In the real app this syncs from the phone or watch.`);
+  after();
+}
+function sleep(h){
+  const o=SLEEPS.find(x=>x.h===h);snap();
+  S.slept=h;S.eng=o.eng;S.mood=clamp(S.mood+o.mood);log(`Slept ${h} h`);
+  speak(h<6?'*yawn* …so sleepy today.':'Well rested and ready!');
+  tell(`Sleep sets Kluska's energy for the day. Under 6 hours, Kluska yawns and droops, and it's the first thing users notice.`);
+  after();
+}
+function moodCheck(i){
+  snap();const v=[25,40,58,72,88][i];S.mood=clamp(Math.round((S.mood+v)/2));
+  const tips=['Rough day. A short breathing break with Kluska might help.','Low is okay. Want to breathe together or note one good thing?','Okay is fine. A glass of water and a short walk often help.','Glad to hear it. Kluska is happy with you.','Great! Kluska is doing a little dance.'];
+  $('#moodTip').textContent=tips[i];speak(i<2?"I'm here with you.":i>3?'Yay!':'Okay!');if(i>3)hopNext=true;
+  tell(`Mood check-in. It never scores you; it changes what Kluska suggests next. Low moods get a small, doable step, never a lecture.`);
+  after();
+}
+function mindDone(what){
+  snap();if(!S.mind){S.coins+=5}S.mind=true;S.mood=clamp(S.mood+12);log(what);hopNext=true;speak('That felt nice. Thank you.');
+  tell(`${what}. Mind moments count like water and food: they lift Kluska's mood and complete a quest.`);
+  after();
+}
+function startBreath(){
+  if(breathing)return;breathing=true;let n=0;$('#bstart').disabled=true;renderPet();
+  const c=$('#bcirc'),l=$('#blbl');
+  const step=()=>{
+    if(!breathing)return;
+    if(n>=8){stopBreath(true);return}
+    const inh=n%2===0;c.className='bcirc '+(inh?'in':'out');l.textContent=inh?'Breathe in…':'…and out';n++;
+    if(n===2)$('#bdone').hidden=false;
+    brT.push(setTimeout(step,4000));
+  };step();
+}
+function stopBreath(count){
+  breathing=false;brT.forEach(clearTimeout);brT=[];$('#bcirc').className='bcirc';$('#bdone').hidden=true;$('#bstart').disabled=false;
+  $('#blbl').textContent=count?'Nice. Kluska feels calmer, and so do you, hopefully.':'Follow the circle. Kluska breathes with you.';
+  if(count)mindDone('Breathing break');else renderPet();
+}
+function advance(hrs){
+  snap();
+  for(let i=0;i<hrs;i++){S.min+=60;decay();if(S.min>=23*60+30){endDayInner();break}}
+  nudge();save();render();
+}
+function nudge(){
+  if(pushK||S.min-S.lastNudge<120)return;
+  let k=null;
+  if(S.hyd<45)k='water';else if(S.nut<35&&S.kcal<TARGET)k='meal';else if(S.min>=15*60&&S.active<10)k='move';else if(S.mood<45)k='mind';
+  if(k)showPush(k);
+}
+function showPush(k){
+  pushK=k;S.lastNudge=S.min;
+  tell(`Push notification: "${PUSH[k].t}". In production it comes from the OS, timed to the user's routine, with quiet hours and a cap of four a day.`);
+  render();
+}
+function endDayInner(){
+  const hab=todayHab(),hits=hab.reduce((a,b)=>a+b,0),n=net(),d=S.day;let note;
+  if(n<TARGET*.6){S.w=clamp(S.w-2,25,100);S.underfed=true;note='under'}
+  else if(n<=TARGET*1.05){S.w=S.w+(IDEAL-S.w)*(S.active>=30?.35:.15);note='good'}
+  else note='over';
+  S.hist.push({d,w:Math.round(S.w),h:hab});S.hist=S.hist.slice(-6);
+  if(hits>=3){S.streak++;S.coins+=30}else S.streak=0;
+  Object.assign(S,{day:d+1,min:450,water:0,kcal:0,burn:0,healthy:0,active:0,mind:false,slept:0,claimed:[],entries:[],lastNudge:-999,
+    eng:S.underfed?40:70,nut:clamp(S.nut-15),hyd:clamp(S.hyd-10),mood:clamp(S.mood+(hits>=3?4:-4))});
+  pushK=null;
+  if(!quiet)toast(`Day ${d} wrapped: ${hits} of 5 habits${hits>=3?', +30 coins':''}`);
+  tell(note==='under'?`Day ${d} ended on too little food. Kluska wakes up weak and pale, not proud and thin. Under-eating is treated as a problem, the same as overeating.`
+    :note==='good'?`Day ${d} closed in balance. Kluska drifts back toward its natural shape overnight, faster on active days. ${hits} of 5 habits hit.`
+    :`Day ${d} closed over target, so the extra stays on Kluska. ${hits} of 5 habits hit.`);
+}
+function endDay(){snap();endDayInner();after()}
+
+/* ---------- scenarios ---------- */
+const SC={
+  async thirst(){go('home');pushK=null;S.lastNudge=-999;advance(3);if(!pushK){S.hyd=Math.min(S.hyd,40);showPush('water');save()}},
+  async junk(){
+    go('home');pushK=null;
+    if(S.owned.includes('hoodie')&&S.w<=58&&!S.eq.body)S.eq.body='hoodie';
+    if(S.min<19*60){snap();while(S.min<19*60){S.min+=60;decay()}S.min=19*60;tell('Jumped to 19:00. Watch the shape meter and the hoodie.');render()}
+    if(S.kcal<900){eat('salad');await wait(1100)}
+    for(const id of['pizza','burger','choc']){eat(id);await wait(1400)}
+  },
+  async comeback(){
+    go('home');pushK=null;
+    if(S.min>450||S.kcal>0){endDay();await wait(1000)}
+    quiet=true;
+    for(let i=0;i<5;i++){
+      snap();
+      Object.assign(S,{water:2000,hyd:90,kcal:1950,healthy:3,burn:260,active:40,mind:true,slept:8,eng:90,nut:85,mood:82,min:21*60,fit:clamp(S.fit+6),underfed:false,
+        entries:[['07:30','Slept 8 h'],['08:00','Oatmeal with berries, 380 kcal'],['13:00','Chicken salad bowl, 520 kcal'],['18:00','Run, 30 min'],['19:30','Salmon, rice and veg, 650 kcal']]});
+      checkQuests();endDayInner();after();hopNext=true;renderPet();
+      await wait(1100);
+    }
+    quiet=false;
+    tell(`Five balanced, active days. Kluska is back to ${zone(S.w)[2].toLowerCase()}, the streak is ${S.streak} days and the coins piled up. Recovery is faster than gaining, on purpose: comebacks should feel good.`);
+    render();
+  },
+  async skip(){
+    go('home');pushK=null;
+    if(S.min>12*60||S.kcal>600){endDay();await wait(900)}
+    if(!S.slept)sleep(7);
+    await wait(500);eat('apple');await wait(900);
+    snap();while(S.min<21*60){S.min+=60;decay()}render();await wait(700);
+    endDay();speak('I feel wobbly. Can we have a proper meal?',6000);
+  },
+  async rough(){go('mind');pushK=null;snap();S.mood=30;S.lastNudge=-999;save();render();speak("I'm feeling a bit low today.");await wait(700);showPush('mind')},
+  async style(){go('shop');shopF='All';tryId='tux';tell('The shop: five slots (head, eyes, neck, top, feet), five styles each (street, athleisure, glam, fancy, cosy). Tap to try on, get it free, then mix looks in the Closet. Three pieces of one style make a full look.');render()},
+  async reset(){stopBreath(false);S=fresh();tryId=null;shopF='All';undo=[];narr=[];pushK=null;go('home');tell('Demo reset to Day 12, 8:05.');save();render()}
+};
+async function run(k){if(busy)return;busy=true;renderConsole();try{await SC[k]()}finally{busy=false;quiet=false;render()}}
+
+function go(v,a){
+  view=v;$$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);
+  $$('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));
+  const c=$('#v-'+v);
+  if(a){const t=$('#'+a);if(t)c.scrollTo({top:t.offsetTop-8,behavior:'smooth'})}else c.scrollTop=0;
+}
+
+/* ---------- static UI ---------- */
+$('#foods').innerHTML=FOODS.map(f=>`<button class="btn item" data-act="eat" data-id="${f.id}"><span class="em">${f.e}</span><span class="nm2">${f.name}</span><span class="k">${f.kcal} kcal <span class="tag t-${f.type}">${f.type}</span></span></button>`).join('');
+$('#acts').innerHTML=ACTS.map(a=>`<button class="btn item" data-act="move" data-id="${a.id}"><span class="nm2">${a.name}</span><span class="k">about ${a.burn} kcal</span></button>`).join('');
+$('#moods').innerHTML=['Rough','Low','Okay','Good','Great'].map((m,i)=>`<button class="btn" data-act="mood" data-i="${i}">${m}</button>`).join('');
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const d=b.dataset;
+  switch(d.act){
+    case'water':addWater(+d.ml);break;
+    case'eat':eat(d.id);break;
+    case'move':move(d.id);break;
+    case'sleep':sleep(+d.h);break;
+    case'mood':moodCheck(+d.i);break;
+    case'breath':startBreath();break;
+    case'bdone':stopBreath(true);break;
+    case'go':go(d.v,d.a);break;
+    case'try':tryId=tryId===d.id?null:d.id;renderShop();break;
+    case'filter':shopF=d.f;renderShop();break;
+    case'get':{const i=item(d.id);if(S.owned.includes(i.id))break;snap();S.owned.push(i.id);const fits=!i.fit||S.w<=i.fit;if(fits)S.eq[i.slot]=i.id;else if(!S.tight.includes(i.id))S.tight.push(i.id);
+      hopNext=true;speak('Ooh, new clothes!');toast(fits?`Got the ${i.name.toLowerCase()}. Kluska put it on.`:`Got the ${i.name.toLowerCase()}. Too tight for now; it'll fit once Kluska is back in shape.`);
+      tell(`Got the ${i.name.toLowerCase()} (${i.style}). Free in the prototype; in the app it costs ${i.price} habit coins. Coin packs could buy cosmetics, never shape: nobody can pay their way into a fitted top.`);after();break}
+    case'wear':{const i=item(d.id);if(i.fit&&S.w>i.fit)break;snap();S.eq[i.slot]=S.eq[i.slot]===i.id?null:i.id;S.tight=S.tight.filter(x=>x!==i.id);hopNext=S.eq[i.slot]===i.id;
+      const ln=lookName(S.eq)[0];if(S.eq[i.slot]&&ln.startsWith('Full'))tell(`${ln}: three or more pieces of one style. Style sets give users a collection goal, and a reason to keep Kluska fit enough to wear the tops.`);after();break}
+    case'shuffle':{snap();for(const [sl] of SLOTS){const o=ITEMS.filter(i=>i.slot===sl&&S.owned.includes(i.id)&&(!i.fit||S.w<=i.fit));S.eq[sl]=o.length&&Math.random()<.85?pick(o).id:null}hopNext=true;speak(pick(['How do I look?','New look, new me!','Fashion!']));after();break}
+    case'strip':snap();for(const [sl] of SLOTS)S.eq[sl]=null;after();break;
+    case'undo':if(undo.length){S=JSON.parse(undo.pop());pushK=null;tell('Undid the last action.');save();render()}break;
+    case'pushyes':{const k=pushK;pushK=null;if(k==='water')addWater(250);else if(k==='meal'){go('log','lg-meals');render()}else if(k==='move'){go('log','lg-acts');render()}else{go('mind');render()}break}
+    case'pushno':pushK=null;tell('Nudge snoozed. The real app learns from snoozes and shifts its timing.');render();break;
+    case'adv':advance(+d.h);break;
+    case'endday':endDay();break;
+    case'sc':run(d.s);break;
+    case'ctab':$$('.ctab').forEach(t=>t.setAttribute('aria-selected',t===b?'true':'false'));$$('.cp').forEach(p=>p.hidden=p.id!=='cp-'+d.t);break;
+  }
+});
+$('#gform').addEventListener('submit',e=>{e.preventDefault();const v=$('#gin').value.trim();if(!v)return;S.grat.push([S.day,v]);$('#gin').value='';mindDone('Noted one good thing')});
+render();
+}
+</script>
+</body>
+</html>
