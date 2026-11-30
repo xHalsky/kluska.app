@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kluska prototype</title>
+<script>{const f=()=>document.documentElement.classList.toggle("pitch",location.hash==="#pitch");f();addEventListener("hashchange",f)}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
 <style>
@@ -194,6 +195,17 @@ th{font-size:13px;color:var(--muted)}
 .verdict{background:var(--coral);color:#fff;border-radius:18px;padding:14px 16px;margin-top:16px}
 .verdict b{font:600 18px Fredoka,sans-serif}
 @media(max-width:600px){.phone{padding:0;background:none;box-shadow:none;border-radius:0;width:100%}.screen{height:min(760px,calc(100svh - 24px));border-radius:26px;box-shadow:inset 0 0 0 1px var(--line)}.sb{padding:0 18px}.island{display:none}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;font-weight:800;color:var(--muted)}}
+.gear{width:40px;height:40px;flex:none;border-radius:50%;border:0;background:var(--app2);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;cursor:pointer}
+.gear svg{width:20px;height:20px}
+.hr{display:flex;align-items:center;gap:8px}
+#dsc{display:grid;gap:8px}
+#dsc .sc{padding:10px 12px}
+.lnk{display:block;text-align:center;font-weight:800;font-size:14px;margin:14px 0 4px;color:var(--water)}
+html:not(.pitch) .wrap{grid-template-columns:minmax(0,1fr);max-width:520px;padding:20px 58px}
+html:not(.pitch) .console,html:not(.pitch) .note{display:none}
+html:not(.pitch) .devcol{position:static}
+html:not(.pitch) .screen{height:min(800px,calc(100svh - 40px))}
+@media(max-width:600px){html:not(.pitch),html:not(.pitch) body{background:var(--app)}html:not(.pitch) .wrap{padding:0;max-width:none}html:not(.pitch) .screen{height:100svh;border-radius:0;box-shadow:none}}
 @media(prefers-reduced-motion:reduce){.breath,.eyes,.hop,.dropoff,.fx,.push{animation:none!important}.bcirc,.track .ptr,.bar span{transition:none}}
 </style>
 </head>
@@ -205,7 +217,7 @@ th{font-size:13px;color:var(--muted)}
   <div class="push" id="push" hidden role="status"></div>
   <header class="ah">
     <div><div class="nm">Kluska</div><div class="sub" id="sizeLine">Fit</div></div>
-    <div class="pills"><span class="pill"><i></i><span id="coins">85</span></span><span class="pill" id="streak">11 days</span></div>
+    <div class="hr"><div class="pills"><span class="pill"><i></i><span id="coins">85</span></span><span class="pill" id="streak">11 days</span></div><button class="gear" data-act="go" data-v="demo" aria-label="Demo tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div>
   </header>
   <main class="views">
     <section class="view" id="v-home">
@@ -259,6 +271,16 @@ th{font-size:13px;color:var(--muted)}
       <div class="sec"><h3>Habits <small id="hits"></small></h3><div class="card"><div class="hg" id="hgrid"></div></div></div>
       <p class="cmp">Days 6 to 11 are sample history.</p>
     </section>
+    <section class="view" id="v-demo" hidden>
+      <div class="sec"><h3>Demo tools <small id="dnow"></small></h3>
+        <p class="cmp">Real habits take days. These skip time and play out situations so you can see the whole loop in minutes.</p>
+        <div class="qa" style="margin-top:8px"><button class="btn" data-act="adv" data-h="1">+1 hour</button><button class="btn" data-act="adv" data-h="3">+3 hours</button><button class="btn" data-act="endday">End the day</button><button class="btn" data-act="undo">Undo</button></div></div>
+      <div class="sec"><h3>Scenarios</h3><div id="dsc"></div></div>
+      <div class="sec"><h3>What just happened</h3><ul class="narr" id="dnarr"></ul></div>
+      <div class="sec"><h3>Under the hood</h3><div class="live" id="dlive"></div><p class="cmp">Users never see these numbers. Kluska shows them as looks, mood and fit. Sample data, simulated time, progress saved in this browser.</p></div>
+      <a class="lnk" href="#pitch">Open pitch view: concept, roadmap, risks</a>
+      <button class="btn" style="width:100%;margin-top:8px" data-act="go" data-v="home">Back to the app</button>
+    </section>
   </main>
   <nav class="tabbar" aria-label="App sections">
     <button class="tab" data-act="go" data-v="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
@@ -276,7 +298,7 @@ th{font-size:13px;color:var(--muted)}
 <section class="console" aria-label="Presenter console">
   <h1>Kluska</h1>
   <p class="lede">A pet that lives on your real habits. Drink, eat, move, sleep and rest, and Kluska does it with you. Overeat, and it shows on Kluska tonight, weeks before it would show on you.</p>
-  <p class="small">Working prototype. Kluska is the working name, Polish for a dumpling.</p>
+  <p class="small">Working prototype. Kluska is the working name, Polish for a dumpling. <a href="#">Open the app-only view</a></p>
   <div class="ctabs" role="tablist">
     <button class="ctab" role="tab" data-act="ctab" data-t="demo" aria-selected="true">Live demo</button>
     <button class="ctab" role="tab" data-act="ctab" data-t="concept" aria-selected="false">Concept</button>
@@ -687,6 +709,7 @@ function renderConsole(){
   $('#narr').innerHTML=narr.length?narr.map(n=>`<li><b>${n.t}</b>${esc(n.x)}</li>`).join(''):'<li><b>Ready</b>Run the scenarios in order, or tap around the app. Each action explains itself here.</li>';
   const L=[['Hydration',Math.round(S.hyd)+'%'],['Nutrition',Math.round(S.nut)+'%'],['Energy',Math.round(S.eng)+'%'],['Fitness',Math.round(S.fit)+'%'],['Mood',Math.round(S.mood)+'%'],['Net kcal',net()+' / '+TARGET],['Water',S.water+' ml'],['Shape index',S.w.toFixed(1)]];
   $('#live').innerHTML=L.map(l=>`<div><span>${l[0]}</span><b>${l[1]}</b></div>`).join('');
+  $('#dnow').textContent=$('#cnow').textContent;$('#dnarr').innerHTML=$('#narr').innerHTML;$('#dlive').innerHTML=$('#live').innerHTML;
   $$('[data-act=sc]').forEach(b=>b.disabled=busy);
 }
 
@@ -884,6 +907,7 @@ document.addEventListener('click',e=>{
   }
 });
 $('#gform').addEventListener('submit',e=>{e.preventDefault();const v=$('#gin').value.trim();if(!v)return;S.grat.push([S.day,v]);$('#gin').value='';mindDone('Noted one good thing')});
+$('#dsc').innerHTML=$('.scs').innerHTML;
 render();
 }
 </script>
